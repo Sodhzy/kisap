@@ -1,0 +1,73 @@
+@echo off
+setlocal
+title KISAP installieren
+rem Installiert KISAP (Ordner, in dem diese Datei liegt) nach %USERPROFILE%\.claude\skills\kisap
+rem Zum Testen kann das Ziel mit der Umgebungsvariable KISAP_ZIEL ueberschrieben werden.
+
+set "QUELLE=%~dp0"
+if "%QUELLE:~-1%"=="\" set "QUELLE=%QUELLE:~0,-1%"
+if defined KISAP_ZIEL (set "ZIEL=%KISAP_ZIEL%") else (set "ZIEL=%USERPROFILE%\.claude\skills\kisap")
+
+echo.
+echo  ==========================================
+echo   KISAP - KI-Agent fuer SAP-Schulaufgaben
+echo  ==========================================
+echo.
+
+if not exist "%QUELLE%\SKILL.md" (
+  echo  [!] Die Dateien wurden noch nicht entpackt.
+  echo      Bitte die ZIP-Datei zuerst entpacken:
+  echo      Rechtsklick auf kisap.zip - "Alle extrahieren..." - Extrahieren.
+  echo      Danach im entpackten Ordner "kisap" diese Datei nochmal doppelklicken.
+  echo.
+  pause
+  exit /b 1
+)
+
+if /i "%QUELLE%"=="%ZIEL%" (
+  echo  KISAP ist bereits an der richtigen Stelle installiert.
+  echo.
+  pause
+  exit /b 0
+)
+
+if exist "%ZIEL%\config.json" if not exist "%QUELLE%\config.json" (
+  echo  Hinweis: Deine bisherigen Einstellungen bleiben erhalten.
+)
+
+echo  Kopiere KISAP nach:
+echo    %ZIEL%
+echo.
+if not exist "%ZIEL%" mkdir "%ZIEL%"
+robocopy "%QUELLE%" "%ZIEL%" /E /NFL /NDL /NJH /NJS /NP /XF "KISAP-installieren.cmd" >nul
+if errorlevel 8 (
+  echo  [!] Beim Kopieren ist ein Fehler aufgetreten.
+  echo      Bitte den Ordner "kisap" von Hand nach %USERPROFILE%\.claude\skills kopieren.
+  echo.
+  pause
+  exit /b 1
+)
+
+if not exist "%ZIEL%\SKILL.md" (
+  echo  [!] Installation konnte nicht geprueft werden.
+  pause
+  exit /b 1
+)
+
+echo  [OK] KISAP ist installiert.
+echo.
+echo  So geht es weiter:
+echo    1. Claude Desktop ganz schliessen und neu starten.
+echo    2. Einstellungen - System - "Computer use" einschalten.
+echo    3. Im Code-Tab eine neue Sitzung oeffnen und schreiben:
+echo         KISAP einrichten
+echo       (oder gleich eine Angabe anhaengen und "Loes das in SAP" schreiben)
+echo.
+if exist "%ZIEL%\config.json" (
+  echo  Deine Einstellungen sind schon dabei. KISAP prueft beim ersten Start nur noch kurz deinen PC.
+) else (
+  echo  KISAP stellt dir beim ersten Start ein paar Fragen zu deinem SAP-Zugang.
+)
+echo.
+pause
+exit /b 0
