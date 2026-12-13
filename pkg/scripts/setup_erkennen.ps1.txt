@@ -1,0 +1,35 @@
+# Erkennt auf einem neuen PC automatisch, was der SAP-Agent braucht, und gibt es als JSON aus.
+# Liest nur. Aendert nichts. Speichert keine Passwoerter.
+$ErrorActionPreference = 'SilentlyContinue'
+$r = [ordered]@{}
+
+# SAP GUI / sapshcut
+$cands = @("${env:ProgramFiles(x86)}\SAP\FrontEnd\SAPgui\sapshcut.exe", "$env:ProgramFiles\SAP\FrontEnd\SAPgui\sapshcut.exe")
+$r.sapshcut = ($cands | Where-Object { Test-Path $_ } | Select-Object -First 1)
+
+# SAP-Logon-Eintraege (Name, System, Server)
+$land = "$env:APPDATA\SAP\Common\SAPUILandscape.xml"
+$r.sap_logon_eintraege = @()
+if (Test-Path $land) {
+  ([xml](Get-Content $land -Raw)).SelectNodes('//*[local-name()="Service"]') | ForEach-Object {
+    $r.sap_logon_eintraege += [ordered]@{ name = $_.name; system = $_.systemid; server = $_.server }
+  }
+}
+
+# Tunnel (Zebedee) - ueber Desktop-Verknuepfungen oder Standardpfad
+$sh = New-Object -ComObject WScript.Shell
+$desk = @([Environment]::GetFolderPath('Desktop'), "$env:PUBLIC\Desktop")
+$lnk = Get-ChildItem $desk -Filter *.lnk | Where-Object { $_.Name -match 'Tunnel' -and $_.Name -notmatch 'Debug' } | Select-Object -First 1
+if ($lnk) { $s = $sh.CreateShortcut($lnk.FullName); $r.tunnel_exe = $s.TargetPath; $r.tunnel_args = $s.Arguments; $r.tunnel_ordner = $s.WorkingDirectory }
+elseif (Test-Path "$env:APPDATA\Zebedee\zebedee.exe") { $r.tunnel_exe = "$env:APPDATA\Zebedee\zebedee.exe"; $r.tunnel_args = "-f client.zbd -d"; $r.tunnel_ordner = "$env:APPDATA\Zebedee" }
+
+# Drucker fuer PDFs
+$r.pdf_drucker_vorhanden = [bool](Get-Printer -Name 'Microsoft Print to PDF')
+
+# pdftotext zur PDF-Kontrolle
+$r.pdftotext = (@("$env:ProgramFiles\Git\clangarm64\bin\pdftotext.exe", "$env:ProgramFiles\Git\mingw64\bin\pdftotext.exe", "$env:ProgramFiles\Git\usr\bin\pdftotext.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1)
+
+# moegliche Schulordner fuer Abgaben
+$r.moegliche_abgabe_ordner = @(Get-ChildItem $env:USERPROFILE -Directory -Filter 'OneDrive*' | ForEach-Object { Get-ChildItem $_.FullName -Directory -Recurse -Depth 3 -Filter 'SAP' | Select-Object -ExpandProperty FullName })
+
+$r | ConvertTo-Json -Depth 4

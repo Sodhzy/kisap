@@ -1,0 +1,21 @@
+' Liest nur: SAP GUI Verbindungen/Sitzungen (wie "Mehr -> System -> Status"). Aendert nichts.
+On Error Resume Next
+Set gui = GetObject("SAPGUI")
+If Err.Number <> 0 Then WScript.Echo "FEHLER 1: SAP GUI nicht erreichbar: " & Err.Description : WScript.Quit 1
+Set app = gui.GetScriptingEngine
+If Err.Number <> 0 Then WScript.Echo "FEHLER 2: Scripting-Engine nicht verfuegbar: " & Err.Description : WScript.Quit 2
+WScript.Echo "Scripting-Version: " & app.MajorVersion & "." & app.MinorVersion
+WScript.Echo "Verbindungen: " & app.Children.Count
+For i = 0 To app.Children.Count - 1
+  Set c = app.Children(CInt(i))
+  If Err.Number <> 0 Then WScript.Echo "FEHLER 3: " & Err.Description : WScript.Quit 3
+  WScript.Echo "- Verbindung: " & c.Description & " | Sitzungen: " & c.Children.Count
+  If Err.Number <> 0 Then WScript.Echo "FEHLER 4 (Scripting am Server gesperrt?): " & Err.Description : Err.Clear
+  For j = 0 To c.Children.Count - 1
+    Set s = c.Children(CInt(j))
+    Set inf = s.Info
+    WScript.Echo "  Sitzung " & j & ": System=" & inf.SystemName & " Mandant=" & inf.Client & " Benutzer=" & inf.User & " Sprache=" & inf.Language & " Transaktion=" & inf.Transaction
+    WScript.Echo "  Fenstertitel: " & s.FindById("wnd[0]").Text
+    If Err.Number <> 0 Then WScript.Echo "  FEHLER 5: " & Err.Description : Err.Clear
+  Next
+Next

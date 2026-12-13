@@ -1,0 +1,27 @@
+# SAP-Start fuer den SAP-Agenten.
+# 1) startet den Tunnel, falls er nicht laeuft
+# 2) startet SAP Logon ueber sapshcut mit Eintrag, Mandant, Benutzer, Sprache aus config.json
+# Das Passwort gibt der Nutzer selbst im SAP-Anmeldebild ein. Dieses Skript speichert und sendet KEIN Passwort.
+param([string]$Config = (Join-Path $PSScriptRoot '..\config.json'), [switch]$NurPruefen)
+$ErrorActionPreference = 'Stop'
+$c = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
+
+$tunnel = Get-Process -Name zebedee -ErrorAction SilentlyContinue
+$sap    = Get-Process -Name saplogon -ErrorAction SilentlyContinue
+"Tunnel laeuft: $([bool]$tunnel)"
+"SAP Logon laeuft: $([bool]$sap)"
+if ($NurPruefen) { return }
+
+if (-not $c.tunnel_exe) {
+  "Kein Tunnel konfiguriert - wird uebersprungen."
+} elseif (-not $tunnel) {
+  if (-not (Test-Path -LiteralPath $c.tunnel_exe)) { throw "Tunnel nicht gefunden: $($c.tunnel_exe)" }
+  Start-Process -FilePath $c.tunnel_exe -ArgumentList $c.tunnel_args -WorkingDirectory $c.tunnel_ordner
+  "Tunnel gestartet, warte 5 Sekunden..."
+  Start-Sleep -Seconds 5
+}
+
+if (-not (Test-Path -LiteralPath $c.sapshcut)) { throw "sapshcut nicht gefunden: $($c.sapshcut)" }
+$shArgs = @("-sysname=`"$($c.sap_logon_eintrag)`"", "-client=$($c.mandant)", "-user=$($c.benutzer)", "-language=$($c.sprache)", "-maxgui")
+Start-Process -FilePath $c.sapshcut -ArgumentList $shArgs
+"SAP-Anmeldung geoeffnet: $($c.sap_logon_eintrag), Mandant $($c.mandant), Benutzer $($c.benutzer). Passwort bitte selbst eingeben."

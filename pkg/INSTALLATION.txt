@@ -1,0 +1,36 @@
+KISAP - KI-Agent fuer SAP-Schulaufgaben (Schuelerprojekt)
+=========================================================
+
+Du brauchst
+- Windows-PC mit SAP GUI (SAP Logon) und deinem Schulzugang
+- Claude Desktop-App, angemeldet, mit "Computer use" eingeschaltet
+  (Einstellungen -> System -> Computer use)
+- Falls deine Schule das so macht: Tunnel/VPN-Programm fuer SAP
+
+Installieren (1 Minute)
+1. ZIP entpacken: Rechtsklick auf kisap.zip -> "Alle extrahieren..." -> Extrahieren.
+2. Im entpackten Ordner "kisap" doppelklicken auf:  KISAP-installieren.cmd
+   (Zeigt Windows "Der Computer wurde geschuetzt": "Weitere Informationen" ->
+    "Trotzdem ausfuehren". Die Datei kopiert nur den Ordner an die richtige Stelle.)
+3. Claude Desktop neu starten, im Code-Tab eine neue Sitzung oeffnen.
+4. Schreiben:  KISAP einrichten   (oder Angabe anhaengen + "Loes das in SAP")
+
+Ohne Installer: Ordner "kisap" von Hand nach  %USERPROFILE%\.claude\skills\  kopieren.
+
+Einrichtung (ca. 5 Minuten)
+KISAP erklaert kurz, was es macht, fragt nach deiner Zustimmung und stellt
+dir ein paar einfache Fragen: SAP-Logon-Eintrag, Mandant, Benutzer, deine
+Nummer, Abgabeordner. Vieles erkennt es selbst. Dann ein Probelauf ohne Buchung.
+
+Benutzen
+- "Starte SAP"                        -> du tippst nur dein Passwort
+- Angabe als Foto/PDF + "Loes das in SAP"
+- "Stell auf Freigabe" / "Stell auf vollautomatisch"
+- "KISAP neu einrichten"
+
+Wichtig
+- Dein Passwort gibst immer du ein. Es wird nirgends gespeichert.
+- Gebuchte Belege kann man nur stornieren. PDFs vor der Abgabe kontrollieren.
+- Ob KI-Hilfe erlaubt ist, klaerst du mit deiner Lehrkraft.
+- KISAP ist ein Schuelerprojekt und nicht mit der SAP SE verbunden.
+  SAP ist eine Marke der SAP SE.
